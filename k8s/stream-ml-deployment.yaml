@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stream-ml-worker
+  namespace: cloudops
+  labels:
+    app: stream-ml-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: stream-ml-worker
+  template:
+    metadata:
+      labels:
+        app: stream-ml-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: stream-ml-worker
+          image: public.ecr.aws/cloudops/stream-ml-worker:latest
+          ports:
+            - containerPort: 5001
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+          resources:
+            requests:
+              cpu: 150m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stream-ml-worker
+  namespace: cloudops
+spec:
+  selector:
+    app: stream-ml-worker
+  ports:
+    - protocol: TCP
+      port: 5001
+      targetPort: 5001
+  type: ClusterIP

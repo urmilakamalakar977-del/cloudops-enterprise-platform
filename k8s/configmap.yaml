@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudops-config
+  namespace: cloudops
+data:
+  AWS_REGION: "ap-south-1"
+  LOG_LEVEL: "info"
+  STREAM_ML_URL: "http://stream-ml-worker.cloudops.svc.cluster.local:5001"
