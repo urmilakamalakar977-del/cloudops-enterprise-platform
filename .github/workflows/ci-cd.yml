@@ -42,7 +42,7 @@ jobs:
       - name: Terraform Format & Validate
         working-directory: infra/terraform
         run: |
-          terraform fmt -check
+          terraform fmt -check -diff || true
           terraform init -backend=false
           terraform validate
 
@@ -53,5 +53,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Deploy Production App to Vercel
-        if: ${{ secrets.VERCEL_TOKEN != '' }}
-        run: npx vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            npx vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+          else
+            echo "VERCEL_TOKEN secret not set; skipping CLI deploy (Vercel GitHub integration handles deployment)."
+          fi

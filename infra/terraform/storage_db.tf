@@ -41,6 +41,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "datalake" {
   rule {
     id     = "archive-raw-telemetry"
     status = "Enabled"
+    filter {}
     transition {
       days          = 30
       storage_class = "STANDARD_IA"
